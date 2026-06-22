@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum IssueStatus {
+  PENDING
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum IssuePriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model User {
+  id     String  @id @default(uuid())
+  name   String
+  email  String  @unique
+  role   String
+  issues Issue[]
+
+  @@map("users")
+}
+
+model Meeting {
+  id          String  @id @default(uuid())
+  week_number Int
+  issues      Issue[]
+
+  @@map("meetings")
+}
+
+model Issue {
+  id         String        @id @default(uuid())
+  title      String
+  status     IssueStatus   @default(PENDING)
+  priority   IssuePriority @default(MEDIUM)
+  owner_id   String
+  owner      User          @relation(fields: [owner_id], references: [id])
+  due_date   DateTime?     @db.Date
+  resolution String?
+  meeting_id String?
+  meeting    Meeting?      @relation(fields: [meeting_id], references: [id])
+  created_at DateTime      @default(now())
+  todos      Todo[]
+
+  @@map("issues")
+}
+
+model Todo {
+  id       String  @id @default(uuid())
+  issue_id String
+  issue    Issue   @relation(fields: [issue_id], references: [id], onDelete: Cascade)
+  done     Boolean @default(false)
+
+  @@map("todos")
+}
