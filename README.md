@@ -53,6 +53,22 @@ npx prisma db seed
 npm run dev
 ```
 
+## Generar token de prueba
+
+No hay endpoint de login para este caso y el alcance de la prueba técnica; el middleware solo **verifica** JWT. Para probar en Postman o Thunder Client, genera un token con el mismo `JWT_SECRET` del `.env`:
+
+```bash
+node -e "require('dotenv').config({ quiet: true }); const jwt=require('jsonwebtoken'); console.log(jwt.sign({ id:'a1000001-0000-4000-8000-000000000001', email:'maria@anagram.com', name:'María García' }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRATION || '8h' }));"
+```
+
+Copia el string impreso y úsalo en el header:
+
+```
+Authorization: Bearer <token>
+```
+
+Usa `quiet: true` en dotenv para que no se mezcle salida extra con el token (sobre todo en PowerShell).
+
 ## Producción
 
 ```bash
