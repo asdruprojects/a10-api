@@ -16,7 +16,6 @@ API REST de **A10**, plataforma interna de gestión de reuniones de liderazgo de
 - **`days_delayed`**: `(hoy - due_date)` solo si `due_date` ya pasó y el issue no está resuelto; en cualquier otro caso devuelve `0`.
 - **Sin rate limiting en el endpoint**: para ~16 usuarios internos no aplica aquí; en producción iría a nivel global o en Nginx.
 - **Estructura plana**: `routes/` → `controllers/` → `services/`, middleware en `middleware/`.
-- **Prisma 7**: la URL de conexión vive en `prisma.config.ts`; el cliente usa `@prisma/adapter-pg` con un `Pool` de `pg`.
 
 ## Variables de entorno
 
@@ -41,20 +40,6 @@ npx prisma generate
 npx prisma migrate dev --name init
 npx prisma db seed
 ```
-
-### Datos de prueba (seed)
-
-El seed carga escenarios concretos para validar el endpoint:
-
-| Issue | Status | due_date | days_delayed | To-do's | Notas |
-|-------|--------|----------|--------------|---------|-------|
-| Retraso en reporte Q2 | PENDING | vencida | > 0 | 2/4 | filtro `week_number=22` |
-| Actualizar OKRs | IN_PROGRESS | futura | 0 | 3/3 | todos completos |
-| Definir agenda | PENDING | vencida | > 0 | 0/0 | `priority=CRITICAL` |
-| Cerrar acción de cultura | RESOLVED | pasada | 0 | 1/1 | único resuelto |
-| Seguimiento hiring | PENDING | futura | 0 | 0/2 | ningún to-do hecho |
-
-**Orden esperado** (sin filtros): pendientes primero por `created_at` ascendente, resueltos al final.
 
 **IDs fijos para filtros** (`owner_id`):
 
